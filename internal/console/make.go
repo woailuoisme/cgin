@@ -35,13 +35,13 @@ func newMakeCRUDCmd(f Factory) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "make:crud [name]",
 		Short: "Generate a complete CRUD module across layers (or delete with -d)",
-		Long: `Generate or delete a complete production-grade CRUD feature slice following the Feature-First architecture (service + v1: dto, handler, router).
+		Long: `Generate or delete a complete production-grade CRUD feature slice following the Feature-First architecture (service, dto, handler, router in one package).
 
 Generates / Removes:
   - internal/feature/<scope>/<module>/service.go
-  - internal/feature/<scope>/<module>/v1/dto.go
-  - internal/feature/<scope>/<module>/v1/handler.go
-  - internal/feature/<scope>/<module>/v1/router.go
+  - internal/feature/<scope>/<module>/dto.go
+  - internal/feature/<scope>/<module>/handler.go
+  - internal/feature/<scope>/<module>/router.go
   - database/schemas/<plural>.sql + database/queries/<plural>.sql
 
 Deletion requires a compilable module: run 'just sqlc' after creating a module
@@ -193,9 +193,9 @@ func (r *makeCRUDRunner) runCreate() error {
 	streams.Info("  1. Generate the query set first (the module cannot compile before this):")
 	streams.Info("     rtk just sqlc")
 	streams.Info("  2. Register the slice in internal/bootstrap/engine.go (three places):")
-	streams.Info("     - routeHandlers:         %s *%s.%sHandler", data.CamelName, data.HandlerPackage, data.PascalName)
-	streams.Info("     - zeroHandlers():        %s: &%s.%sHandler{},", data.CamelName, data.HandlerPackage, data.PascalName)
-	streams.Info("     - routeHandlers.mount(): %s.%s(v1, h.%s, mw)", data.RoutesPackage, data.RoutesFunc, data.CamelName)
+	streams.Info("     - routeHandlers:         %s *%s.%sHandler", data.CamelName, data.ServicePackage, data.PascalName)
+	streams.Info("     - zeroHandlers():        %s: &%s.%sHandler{},", data.CamelName, data.ServicePackage, data.PascalName)
+	streams.Info("     - routeHandlers.mount(): %s.%s(v1, h.%s, mw)", data.ServicePackage, data.RoutesFunc, data.CamelName)
 	streams.Info("  3. Verify and format code:")
 	streams.Info("     rtk just check")
 	streams.Info("  4. Regenerate Swagger/OpenAPI documentation:")

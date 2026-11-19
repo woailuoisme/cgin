@@ -33,7 +33,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.ChangePasswordBody"
+                            "$ref": "#/definitions/clientauth.ChangePasswordBody"
                         }
                     }
                 ],
@@ -65,7 +65,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.ForgetPasswordBody"
+                            "$ref": "#/definitions/clientauth.ForgetPasswordBody"
                         }
                     }
                 ],
@@ -73,7 +73,7 @@
                     "200": {
                         "description": "已受理（邮箱不存在时也返回此结果）",
                         "schema": {
-                            "$ref": "#/definitions/v1.StatusResource"
+                            "$ref": "#/definitions/clientauth.StatusResource"
                         }
                     }
                 },
@@ -99,7 +99,7 @@
                     "200": {
                         "description": "当前登录用户",
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.GetSessionResource"
+                            "$ref": "#/definitions/clientauth.GetSessionResource"
                         }
                     }
                 },
@@ -126,7 +126,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.RequestPasswordResetBody"
+                            "$ref": "#/definitions/clientauth.RequestPasswordResetBody"
                         }
                     }
                 ],
@@ -134,7 +134,7 @@
                     "200": {
                         "description": "已受理（邮箱不存在时也返回此结果）",
                         "schema": {
-                            "$ref": "#/definitions/v1.StatusResource"
+                            "$ref": "#/definitions/clientauth.StatusResource"
                         }
                     }
                 },
@@ -161,7 +161,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.ResetPasswordBody"
+                            "$ref": "#/definitions/clientauth.ResetPasswordBody"
                         }
                     }
                 ],
@@ -196,7 +196,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.SendVerificationOTPBody"
+                            "$ref": "#/definitions/clientauth.SendVerificationOTPBody"
                         }
                     }
                 ],
@@ -204,7 +204,7 @@
                     "200": {
                         "description": "已受理（邮箱不存在或已验证时也返回此结果）",
                         "schema": {
-                            "$ref": "#/definitions/v1.StatusResource"
+                            "$ref": "#/definitions/clientauth.StatusResource"
                         }
                     }
                 },
@@ -231,7 +231,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.SignInEmailBody"
+                            "$ref": "#/definitions/clientauth.SignInEmailBody"
                         }
                     }
                 ],
@@ -239,7 +239,7 @@
                     "200": {
                         "description": "登录成功",
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.SessionResource"
+                            "$ref": "#/definitions/clientauth.SessionResource"
                         }
                     }
                 },
@@ -266,7 +266,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.SignInUsernameBody"
+                            "$ref": "#/definitions/clientauth.SignInUsernameBody"
                         }
                     }
                 ],
@@ -274,7 +274,7 @@
                     "200": {
                         "description": "登录成功",
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.SessionResource"
+                            "$ref": "#/definitions/clientauth.SessionResource"
                         }
                     }
                 },
@@ -305,7 +305,7 @@
                         "name": "payload",
                         "in": "body",
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.SignOutBody"
+                            "$ref": "#/definitions/clientauth.SignOutBody"
                         }
                     }
                 ],
@@ -337,7 +337,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.SignUpEmailBody"
+                            "$ref": "#/definitions/clientauth.SignUpEmailBody"
                         }
                     }
                 ],
@@ -345,7 +345,7 @@
                     "201": {
                         "description": "注册成功并已登录",
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.SessionResource"
+                            "$ref": "#/definitions/clientauth.SessionResource"
                         }
                     }
                 },
@@ -372,7 +372,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.RefreshTokenBody"
+                            "$ref": "#/definitions/clientauth.RefreshTokenBody"
                         }
                     }
                 ],
@@ -380,7 +380,7 @@
                     "200": {
                         "description": "新的一对令牌",
                         "schema": {
-                            "$ref": "#/definitions/cgin_internal_feature_client_auth_v1.SessionResource"
+                            "$ref": "#/definitions/clientauth.SessionResource"
                         }
                     }
                 },
@@ -407,7 +407,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.VerifyEmailBody"
+                            "$ref": "#/definitions/clientauth.VerifyEmailBody"
                         }
                     }
                 ],
@@ -415,7 +415,7 @@
                     "200": {
                         "description": "验证通过",
                         "schema": {
-                            "$ref": "#/definitions/v1.StatusResource"
+                            "$ref": "#/definitions/clientauth.StatusResource"
                         }
                     }
                 },
@@ -447,7 +447,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.PresignUploadBody"
+                            "$ref": "#/definitions/clientmedia.PresignUploadBody"
                         }
                     }
                 ],
@@ -455,7 +455,7 @@
                     "200": {
                         "description": "预签名上传凭证",
                         "schema": {
-                            "$ref": "#/definitions/v1.PresignUploadResource"
+                            "$ref": "#/definitions/clientmedia.PresignUploadResource"
                         }
                     },
                     "400": {
@@ -494,7 +494,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.SubscribeBody"
+                            "$ref": "#/definitions/clientrealtime.SubscribeBody"
                         }
                     }
                 ],
@@ -502,7 +502,7 @@
                     "200": {
                         "description": "Centrifugo 订阅代理响应",
                         "schema": {
-                            "$ref": "#/definitions/v1.SubscribeResource"
+                            "$ref": "#/definitions/clientrealtime.SubscribeResource"
                         }
                     }
                 },
@@ -528,7 +528,7 @@
                     "200": {
                         "description": "实时通信连接凭据",
                         "schema": {
-                            "$ref": "#/definitions/v1.TokenResource"
+                            "$ref": "#/definitions/clientrealtime.TokenResource"
                         }
                     }
                 },
@@ -554,7 +554,7 @@
                     "200": {
                         "description": "本人档案",
                         "schema": {
-                            "$ref": "#/definitions/v1.ProfileResource"
+                            "$ref": "#/definitions/clientprofile.ProfileResource"
                         }
                     }
                 },
@@ -584,7 +584,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.UpdateProfileBody"
+                            "$ref": "#/definitions/clientprofile.UpdateProfileBody"
                         }
                     }
                 ],
@@ -592,7 +592,7 @@
                     "200": {
                         "description": "更新后的档案",
                         "schema": {
-                            "$ref": "#/definitions/v1.ProfileResource"
+                            "$ref": "#/definitions/clientprofile.ProfileResource"
                         }
                     }
                 },
@@ -624,7 +624,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/v1.UpdateAvatarBody"
+                            "$ref": "#/definitions/clientprofile.UpdateAvatarBody"
                         }
                     }
                 ],
@@ -632,7 +632,7 @@
                     "200": {
                         "description": "更新头像后的本人档案",
                         "schema": {
-                            "$ref": "#/definitions/v1.ProfileResource"
+                            "$ref": "#/definitions/clientprofile.ProfileResource"
                         }
                     },
                     "400": {
@@ -653,7 +653,7 @@
         }
     },
     "definitions": {
-        "cgin_internal_feature_client_auth_v1.ChangePasswordBody": {
+        "clientauth.ChangePasswordBody": {
             "type": "object",
             "required": [
                 "currentPassword",
@@ -674,20 +674,33 @@
                 }
             }
         },
-        "cgin_internal_feature_client_auth_v1.GetSessionResource": {
+        "clientauth.ForgetPasswordBody": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "description": "用户注册电子邮箱",
+                    "type": "string",
+                    "example": "alex@example.com"
+                }
+            }
+        },
+        "clientauth.GetSessionResource": {
             "type": "object",
             "properties": {
                 "user": {
                     "description": "当前登录用户身份资料投影",
                     "allOf": [
                         {
-                            "$ref": "#/definitions/cgin_internal_feature_client_user_v1.UserResource"
+                            "$ref": "#/definitions/clientuser.UserResource"
                         }
                     ]
                 }
             }
         },
-        "cgin_internal_feature_client_auth_v1.RefreshTokenBody": {
+        "clientauth.RefreshTokenBody": {
             "type": "object",
             "required": [
                 "refreshToken"
@@ -700,7 +713,65 @@
                 }
             }
         },
-        "cgin_internal_feature_client_auth_v1.SessionResource": {
+        "clientauth.RequestPasswordResetBody": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "description": "用户注册电子邮箱",
+                    "type": "string",
+                    "example": "alex@example.com"
+                }
+            }
+        },
+        "clientauth.ResetPasswordBody": {
+            "type": "object",
+            "required": [
+                "email",
+                "newPassword"
+            ],
+            "properties": {
+                "email": {
+                    "description": "绑定的电子邮箱",
+                    "type": "string",
+                    "example": "alex@example.com"
+                },
+                "newPassword": {
+                    "description": "新登录口令 (8-128位)",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "NewSecret456!"
+                },
+                "otp": {
+                    "description": "6位数字重置验证码 (验证码路径凭据，与令牌二选一)",
+                    "type": "string",
+                    "example": "123456"
+                },
+                "token": {
+                    "description": "密码重置令牌 (链接路径凭据，与验证码二选一)",
+                    "type": "string",
+                    "minLength": 16,
+                    "example": "tok_01J9X4N8Y0RESET"
+                }
+            }
+        },
+        "clientauth.SendVerificationOTPBody": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "description": "待验证的用户电子邮箱",
+                    "type": "string",
+                    "example": "alex@example.com"
+                }
+            }
+        },
+        "clientauth.SessionResource": {
             "type": "object",
             "properties": {
                 "expiresIn": {
@@ -722,13 +793,13 @@
                     "description": "用户身份资料投影",
                     "allOf": [
                         {
-                            "$ref": "#/definitions/cgin_internal_feature_client_user_v1.UserResource"
+                            "$ref": "#/definitions/clientuser.UserResource"
                         }
                     ]
                 }
             }
         },
-        "cgin_internal_feature_client_auth_v1.SignInEmailBody": {
+        "clientauth.SignInEmailBody": {
             "type": "object",
             "required": [
                 "email",
@@ -747,7 +818,28 @@
                 }
             }
         },
-        "cgin_internal_feature_client_auth_v1.SignOutBody": {
+        "clientauth.SignInUsernameBody": {
+            "type": "object",
+            "required": [
+                "password",
+                "username"
+            ],
+            "properties": {
+                "password": {
+                    "description": "登录口令",
+                    "type": "string",
+                    "example": "Secret123!"
+                },
+                "username": {
+                    "description": "登录用户名 (3-30位)",
+                    "type": "string",
+                    "maxLength": 30,
+                    "minLength": 3,
+                    "example": "alexmercer"
+                }
+            }
+        },
+        "clientauth.SignOutBody": {
             "type": "object",
             "properties": {
                 "refreshToken": {
@@ -757,14 +849,354 @@
                 }
             }
         },
-        "cgin_internal_feature_client_user_v1.UserResource": {
+        "clientauth.SignUpEmailBody": {
+            "type": "object",
+            "required": [
+                "email",
+                "name",
+                "password"
+            ],
+            "properties": {
+                "avatarPath": {
+                    "description": "用户头像在对象存储中的相对路径（Key）",
+                    "type": "string",
+                    "maxLength": 512,
+                    "example": "uploads/avatars/20261031/uuid.png"
+                },
+                "email": {
+                    "description": "用户电子邮箱",
+                    "type": "string",
+                    "maxLength": 254,
+                    "example": "alex@example.com"
+                },
+                "name": {
+                    "description": "用户展示昵称",
+                    "type": "string",
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "example": "Alex Mercer"
+                },
+                "password": {
+                    "description": "登录口令 (8-128位)",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "Secret123!"
+                },
+                "username": {
+                    "description": "登录用户名 (3-30位小写字母数字及下划线，不可使用系统保留字)",
+                    "type": "string",
+                    "maxLength": 30,
+                    "minLength": 3,
+                    "example": "alexmercer"
+                }
+            }
+        },
+        "clientauth.StatusResource": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "description": "请求是否已成功受理并处理完毕",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "clientauth.VerifyEmailBody": {
+            "type": "object",
+            "required": [
+                "email",
+                "otp"
+            ],
+            "properties": {
+                "email": {
+                    "description": "待验证的用户电子邮箱",
+                    "type": "string",
+                    "example": "alex@example.com"
+                },
+                "otp": {
+                    "description": "6位数字邮箱验证码",
+                    "type": "string",
+                    "example": "123456"
+                }
+            }
+        },
+        "clientmedia.ImageVariantResource": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "description": "存储端相对路径（Key）",
+                    "type": "string",
+                    "example": "uploads/avatars/20261031/uuid.png"
+                },
+                "thumb_url": {
+                    "description": "签名后微缩图访问 URL",
+                    "type": "string",
+                    "example": "https://img.example.com/sig2/rs:fill:64:64:1/g:fp:0:0/...@webp"
+                },
+                "url": {
+                    "description": "签名后标准尺寸访问 URL",
+                    "type": "string",
+                    "example": "https://img.example.com/sig1/rs:fill:256:256:1/g:fp:0:0/...@webp"
+                }
+            }
+        },
+        "clientmedia.PresignUploadBody": {
+            "type": "object",
+            "required": [
+                "category",
+                "file_name",
+                "file_size",
+                "mime_type"
+            ],
+            "properties": {
+                "category": {
+                    "description": "业务存储类目（如 avatars, covers, documents, attachments）",
+                    "type": "string",
+                    "enum": [
+                        "avatars",
+                        "covers",
+                        "documents",
+                        "attachments"
+                    ],
+                    "example": "avatars"
+                },
+                "file_name": {
+                    "description": "上传的原始文件名（用于清洗及保留扩展名）",
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "example": "avatar.png"
+                },
+                "file_size": {
+                    "description": "文件预期大小（字节单位，用于前置配额校验）",
+                    "type": "integer",
+                    "maximum": 104857600,
+                    "example": 1048576
+                },
+                "mime_type": {
+                    "description": "文件的 MIME 类型（如 image/png, image/jpeg）",
+                    "type": "string",
+                    "example": "image/png"
+                }
+            }
+        },
+        "clientmedia.PresignUploadResource": {
+            "type": "object",
+            "properties": {
+                "expires_in": {
+                    "description": "凭证有效倒计时（秒）",
+                    "type": "integer",
+                    "example": 900
+                },
+                "headers": {
+                    "description": "客户端执行直传时必须携带的 HTTP 请求头",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "method": {
+                    "description": "直传 HTTP 方法（固定为 PUT）",
+                    "type": "string",
+                    "example": "PUT"
+                },
+                "path": {
+                    "description": "对象在存储桶中的相对路径（Key），客户端直传成功后向业务接口提交此路径",
+                    "type": "string",
+                    "example": "uploads/avatars/20261031/uuid.png"
+                },
+                "upload_url": {
+                    "description": "S3 预签名直传目标地址（带临时安全签名参数）",
+                    "type": "string",
+                    "example": "https://s3.amazonaws.com/bucket/uploads/avatars/20261031/uuid.png?X-Amz-..."
+                }
+            }
+        },
+        "clientprofile.ProfileResource": {
+            "type": "object",
+            "properties": {
+                "avatarPath": {
+                    "description": "用户头像在对象存储中的相对路径",
+                    "type": "string",
+                    "example": "avatars/20261031/uuid.webp"
+                },
+                "createdAt": {
+                    "description": "账号创建时间 (ISO 8601 UTC)",
+                    "type": "string",
+                    "example": "2026-09-27T10:00:00Z"
+                },
+                "displayUsername": {
+                    "description": "用户显示名称",
+                    "type": "string",
+                    "example": "Alex Mercer"
+                },
+                "email": {
+                    "description": "用户电子邮箱",
+                    "type": "string",
+                    "example": "alex@example.com"
+                },
+                "emailVerified": {
+                    "description": "邮箱是否已验证",
+                    "type": "boolean",
+                    "example": true
+                },
+                "id": {
+                    "description": "用户唯一标识",
+                    "type": "string",
+                    "example": "usr_01J9X4N8Y0ABCD"
+                },
+                "name": {
+                    "description": "用户展示昵称",
+                    "type": "string",
+                    "example": "Alex Mercer"
+                },
+                "phoneNumber": {
+                    "description": "E.164 格式手机号",
+                    "type": "string",
+                    "example": "+8613800138000"
+                },
+                "role": {
+                    "description": "用户权限角色 (user: 普通用户, admin: 系统管理员)",
+                    "enum": [
+                        "user",
+                        "admin"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/enum.Role"
+                        }
+                    ],
+                    "example": "user"
+                },
+                "status": {
+                    "description": "账号状态 (active: 正常活跃, inactive: 未激活, banned: 已封禁)",
+                    "enum": [
+                        "active",
+                        "inactive",
+                        "banned"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/enum.Status"
+                        }
+                    ],
+                    "example": "active"
+                },
+                "updatedAt": {
+                    "description": "账号更新时间 (ISO 8601 UTC)",
+                    "type": "string",
+                    "example": "2026-09-27T10:00:00Z"
+                },
+                "username": {
+                    "description": "唯一登录用户名",
+                    "type": "string",
+                    "example": "alexmercer"
+                }
+            }
+        },
+        "clientprofile.UpdateAvatarBody": {
+            "type": "object",
+            "required": [
+                "avatar_path"
+            ],
+            "properties": {
+                "avatar_path": {
+                    "description": "头像文件在对象存储中的相对路径（Key）",
+                    "type": "string",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "example": "uploads/avatars/20261031/uuid.png"
+                }
+            }
+        },
+        "clientprofile.UpdateProfileBody": {
+            "type": "object",
+            "properties": {
+                "avatar_path": {
+                    "description": "用户头像在对象存储中的相对路径（Key）",
+                    "type": "string",
+                    "maxLength": 512,
+                    "x-nullable": true,
+                    "example": "uploads/avatars/20261031/uuid.png"
+                },
+                "displayUsername": {
+                    "description": "用户显示名称",
+                    "type": "string",
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "x-nullable": true,
+                    "example": "Alex Mercer"
+                },
+                "name": {
+                    "description": "用户展示昵称",
+                    "type": "string",
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "x-nullable": true,
+                    "example": "Alex Mercer"
+                },
+                "phoneNumber": {
+                    "description": "E.164 格式手机号",
+                    "type": "string",
+                    "x-nullable": true,
+                    "example": "+8613800138000"
+                },
+                "username": {
+                    "description": "唯一登录用户名 (3-30位)",
+                    "type": "string",
+                    "maxLength": 30,
+                    "minLength": 3,
+                    "x-nullable": true,
+                    "example": "alexmercer"
+                }
+            }
+        },
+        "clientrealtime.SubscribeBody": {
+            "type": "object"
+        },
+        "clientrealtime.SubscribeResource": {
+            "type": "object",
+            "properties": {
+                "disconnect": {
+                    "$ref": "#/definitions/realtime.DisconnectCommand"
+                },
+                "error": {
+                    "$ref": "#/definitions/realtime.ProxyError"
+                },
+                "result": {
+                    "$ref": "#/definitions/realtime.SubscribeResult"
+                }
+            }
+        },
+        "clientrealtime.TokenResource": {
+            "type": "object",
+            "properties": {
+                "expiresAt": {
+                    "description": "Token 过期时间戳 (RFC3339)",
+                    "type": "string",
+                    "example": "2026-09-27T19:30:00Z"
+                },
+                "token": {
+                    "description": "Centrifugo 客户端连接 Token (JWT)",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "wsUrl": {
+                    "description": "Centrifugo WebSocket/SSE 服务端地址",
+                    "type": "string",
+                    "example": "ws://127.0.0.1:8000/connection/websocket"
+                }
+            }
+        },
+        "clientuser.UserResource": {
             "type": "object",
             "properties": {
                 "avatar": {
                     "description": "用户头像复合对象（包含相对存储路径与 Imgproxy 防篡改签名访问 URL）",
                     "allOf": [
                         {
-                            "$ref": "#/definitions/v1.ImageVariantResource"
+                            "$ref": "#/definitions/clientmedia.ImageVariantResource"
                         }
                     ]
                 },
@@ -913,438 +1345,6 @@
                 "info": {
                     "type": "object",
                     "additionalProperties": {}
-                }
-            }
-        },
-        "v1.ForgetPasswordBody": {
-            "type": "object",
-            "required": [
-                "email"
-            ],
-            "properties": {
-                "email": {
-                    "description": "用户注册电子邮箱",
-                    "type": "string",
-                    "example": "alex@example.com"
-                }
-            }
-        },
-        "v1.ImageVariantResource": {
-            "type": "object",
-            "properties": {
-                "path": {
-                    "description": "存储端相对路径（Key）",
-                    "type": "string",
-                    "example": "uploads/avatars/20261031/uuid.png"
-                },
-                "thumb_url": {
-                    "description": "签名后微缩图访问 URL",
-                    "type": "string",
-                    "example": "https://img.example.com/sig2/rs:fill:64:64:1/g:fp:0:0/...@webp"
-                },
-                "url": {
-                    "description": "签名后标准尺寸访问 URL",
-                    "type": "string",
-                    "example": "https://img.example.com/sig1/rs:fill:256:256:1/g:fp:0:0/...@webp"
-                }
-            }
-        },
-        "v1.PresignUploadBody": {
-            "type": "object",
-            "required": [
-                "category",
-                "file_name",
-                "file_size",
-                "mime_type"
-            ],
-            "properties": {
-                "category": {
-                    "description": "业务存储类目（如 avatars, covers, documents, attachments）",
-                    "type": "string",
-                    "enum": [
-                        "avatars",
-                        "covers",
-                        "documents",
-                        "attachments"
-                    ],
-                    "example": "avatars"
-                },
-                "file_name": {
-                    "description": "上传的原始文件名（用于清洗及保留扩展名）",
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "example": "avatar.png"
-                },
-                "file_size": {
-                    "description": "文件预期大小（字节单位，用于前置配额校验）",
-                    "type": "integer",
-                    "maximum": 104857600,
-                    "example": 1048576
-                },
-                "mime_type": {
-                    "description": "文件的 MIME 类型（如 image/png, image/jpeg）",
-                    "type": "string",
-                    "example": "image/png"
-                }
-            }
-        },
-        "v1.PresignUploadResource": {
-            "type": "object",
-            "properties": {
-                "expires_in": {
-                    "description": "凭证有效倒计时（秒）",
-                    "type": "integer",
-                    "example": 900
-                },
-                "headers": {
-                    "description": "客户端执行直传时必须携带的 HTTP 请求头",
-                    "type": "object",
-                    "additionalProperties": {
-                        "type": "string"
-                    }
-                },
-                "method": {
-                    "description": "直传 HTTP 方法（固定为 PUT）",
-                    "type": "string",
-                    "example": "PUT"
-                },
-                "path": {
-                    "description": "对象在存储桶中的相对路径（Key），客户端直传成功后向业务接口提交此路径",
-                    "type": "string",
-                    "example": "uploads/avatars/20261031/uuid.png"
-                },
-                "upload_url": {
-                    "description": "S3 预签名直传目标地址（带临时安全签名参数）",
-                    "type": "string",
-                    "example": "https://s3.amazonaws.com/bucket/uploads/avatars/20261031/uuid.png?X-Amz-..."
-                }
-            }
-        },
-        "v1.ProfileResource": {
-            "type": "object",
-            "properties": {
-                "avatarPath": {
-                    "description": "用户头像在对象存储中的相对路径",
-                    "type": "string",
-                    "example": "avatars/20261031/uuid.webp"
-                },
-                "createdAt": {
-                    "description": "账号创建时间 (ISO 8601 UTC)",
-                    "type": "string",
-                    "example": "2026-09-27T10:00:00Z"
-                },
-                "displayUsername": {
-                    "description": "用户显示名称",
-                    "type": "string",
-                    "example": "Alex Mercer"
-                },
-                "email": {
-                    "description": "用户电子邮箱",
-                    "type": "string",
-                    "example": "alex@example.com"
-                },
-                "emailVerified": {
-                    "description": "邮箱是否已验证",
-                    "type": "boolean",
-                    "example": true
-                },
-                "id": {
-                    "description": "用户唯一标识",
-                    "type": "string",
-                    "example": "usr_01J9X4N8Y0ABCD"
-                },
-                "name": {
-                    "description": "用户展示昵称",
-                    "type": "string",
-                    "example": "Alex Mercer"
-                },
-                "phoneNumber": {
-                    "description": "E.164 格式手机号",
-                    "type": "string",
-                    "example": "+8613800138000"
-                },
-                "role": {
-                    "description": "用户权限角色 (user: 普通用户, admin: 系统管理员)",
-                    "enum": [
-                        "user",
-                        "admin"
-                    ],
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/enum.Role"
-                        }
-                    ],
-                    "example": "user"
-                },
-                "status": {
-                    "description": "账号状态 (active: 正常活跃, inactive: 未激活, banned: 已封禁)",
-                    "enum": [
-                        "active",
-                        "inactive",
-                        "banned"
-                    ],
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/enum.Status"
-                        }
-                    ],
-                    "example": "active"
-                },
-                "updatedAt": {
-                    "description": "账号更新时间 (ISO 8601 UTC)",
-                    "type": "string",
-                    "example": "2026-09-27T10:00:00Z"
-                },
-                "username": {
-                    "description": "唯一登录用户名",
-                    "type": "string",
-                    "example": "alexmercer"
-                }
-            }
-        },
-        "v1.RequestPasswordResetBody": {
-            "type": "object",
-            "required": [
-                "email"
-            ],
-            "properties": {
-                "email": {
-                    "description": "用户注册电子邮箱",
-                    "type": "string",
-                    "example": "alex@example.com"
-                }
-            }
-        },
-        "v1.ResetPasswordBody": {
-            "type": "object",
-            "required": [
-                "email",
-                "newPassword"
-            ],
-            "properties": {
-                "email": {
-                    "description": "绑定的电子邮箱",
-                    "type": "string",
-                    "example": "alex@example.com"
-                },
-                "newPassword": {
-                    "description": "新登录口令 (8-128位)",
-                    "type": "string",
-                    "maxLength": 128,
-                    "minLength": 8,
-                    "example": "NewSecret456!"
-                },
-                "otp": {
-                    "description": "6位数字重置验证码 (验证码路径凭据，与令牌二选一)",
-                    "type": "string",
-                    "example": "123456"
-                },
-                "token": {
-                    "description": "密码重置令牌 (链接路径凭据，与验证码二选一)",
-                    "type": "string",
-                    "minLength": 16,
-                    "example": "tok_01J9X4N8Y0RESET"
-                }
-            }
-        },
-        "v1.SendVerificationOTPBody": {
-            "type": "object",
-            "required": [
-                "email"
-            ],
-            "properties": {
-                "email": {
-                    "description": "待验证的用户电子邮箱",
-                    "type": "string",
-                    "example": "alex@example.com"
-                }
-            }
-        },
-        "v1.SignInUsernameBody": {
-            "type": "object",
-            "required": [
-                "password",
-                "username"
-            ],
-            "properties": {
-                "password": {
-                    "description": "登录口令",
-                    "type": "string",
-                    "example": "Secret123!"
-                },
-                "username": {
-                    "description": "登录用户名 (3-30位)",
-                    "type": "string",
-                    "maxLength": 30,
-                    "minLength": 3,
-                    "example": "alexmercer"
-                }
-            }
-        },
-        "v1.SignUpEmailBody": {
-            "type": "object",
-            "required": [
-                "email",
-                "name",
-                "password"
-            ],
-            "properties": {
-                "avatarPath": {
-                    "description": "用户头像在对象存储中的相对路径（Key）",
-                    "type": "string",
-                    "maxLength": 512,
-                    "example": "uploads/avatars/20261031/uuid.png"
-                },
-                "email": {
-                    "description": "用户电子邮箱",
-                    "type": "string",
-                    "maxLength": 254,
-                    "example": "alex@example.com"
-                },
-                "name": {
-                    "description": "用户展示昵称",
-                    "type": "string",
-                    "maxLength": 120,
-                    "minLength": 1,
-                    "example": "Alex Mercer"
-                },
-                "password": {
-                    "description": "登录口令 (8-128位)",
-                    "type": "string",
-                    "maxLength": 128,
-                    "minLength": 8,
-                    "example": "Secret123!"
-                },
-                "username": {
-                    "description": "登录用户名 (3-30位小写字母数字及下划线，不可使用系统保留字)",
-                    "type": "string",
-                    "maxLength": 30,
-                    "minLength": 3,
-                    "example": "alexmercer"
-                }
-            }
-        },
-        "v1.StatusResource": {
-            "type": "object",
-            "properties": {
-                "status": {
-                    "description": "请求是否已成功受理并处理完毕",
-                    "type": "boolean",
-                    "example": true
-                }
-            }
-        },
-        "v1.SubscribeBody": {
-            "type": "object"
-        },
-        "v1.SubscribeResource": {
-            "type": "object",
-            "properties": {
-                "disconnect": {
-                    "$ref": "#/definitions/realtime.DisconnectCommand"
-                },
-                "error": {
-                    "$ref": "#/definitions/realtime.ProxyError"
-                },
-                "result": {
-                    "$ref": "#/definitions/realtime.SubscribeResult"
-                }
-            }
-        },
-        "v1.TokenResource": {
-            "type": "object",
-            "properties": {
-                "expiresAt": {
-                    "description": "Token 过期时间戳 (RFC3339)",
-                    "type": "string",
-                    "example": "2026-09-27T19:30:00Z"
-                },
-                "token": {
-                    "description": "Centrifugo 客户端连接 Token (JWT)",
-                    "type": "string",
-                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                },
-                "wsUrl": {
-                    "description": "Centrifugo WebSocket/SSE 服务端地址",
-                    "type": "string",
-                    "example": "ws://127.0.0.1:8000/connection/websocket"
-                }
-            }
-        },
-        "v1.UpdateAvatarBody": {
-            "type": "object",
-            "required": [
-                "avatar_path"
-            ],
-            "properties": {
-                "avatar_path": {
-                    "description": "头像文件在对象存储中的相对路径（Key）",
-                    "type": "string",
-                    "maxLength": 512,
-                    "minLength": 1,
-                    "example": "uploads/avatars/20261031/uuid.png"
-                }
-            }
-        },
-        "v1.UpdateProfileBody": {
-            "type": "object",
-            "properties": {
-                "avatar_path": {
-                    "description": "用户头像在对象存储中的相对路径（Key）",
-                    "type": "string",
-                    "maxLength": 512,
-                    "x-nullable": true,
-                    "example": "uploads/avatars/20261031/uuid.png"
-                },
-                "displayUsername": {
-                    "description": "用户显示名称",
-                    "type": "string",
-                    "maxLength": 120,
-                    "minLength": 1,
-                    "x-nullable": true,
-                    "example": "Alex Mercer"
-                },
-                "name": {
-                    "description": "用户展示昵称",
-                    "type": "string",
-                    "maxLength": 120,
-                    "minLength": 1,
-                    "x-nullable": true,
-                    "example": "Alex Mercer"
-                },
-                "phoneNumber": {
-                    "description": "E.164 格式手机号",
-                    "type": "string",
-                    "x-nullable": true,
-                    "example": "+8613800138000"
-                },
-                "username": {
-                    "description": "唯一登录用户名 (3-30位)",
-                    "type": "string",
-                    "maxLength": 30,
-                    "minLength": 3,
-                    "x-nullable": true,
-                    "example": "alexmercer"
-                }
-            }
-        },
-        "v1.VerifyEmailBody": {
-            "type": "object",
-            "required": [
-                "email",
-                "otp"
-            ],
-            "properties": {
-                "email": {
-                    "description": "待验证的用户电子邮箱",
-                    "type": "string",
-                    "example": "alex@example.com"
-                },
-                "otp": {
-                    "description": "6位数字邮箱验证码",
-                    "type": "string",
-                    "example": "123456"
                 }
             }
         }

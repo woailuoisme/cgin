@@ -1,9 +1,8 @@
-package v1
+package adminauth
 
 import (
 	"github.com/gin-gonic/gin"
 
-	adminauth "cgin/internal/feature/admin/auth"
 	"cgin/pkg/authentication"
 	"cgin/pkg/response"
 	"cgin/pkg/validator"
@@ -11,19 +10,19 @@ import (
 
 // Handler 负责处理后台管理端认证授权相关的 HTTP 请求。
 type Handler struct {
-	svc *adminauth.AuthService
+	svc *AuthService
 }
 
 // AuthHandler 是 Handler 的类型别名。
 type AuthHandler = Handler
 
 // NewHandler 实例化后台认证控制器。
-func NewHandler(svc *adminauth.AuthService) *Handler {
+func NewHandler(svc *AuthService) *Handler {
 	return &Handler{svc: svc}
 }
 
 // NewAuthHandler 兼容构造函数。
-func NewAuthHandler(svc *adminauth.AuthService) *Handler {
+func NewAuthHandler(svc *AuthService) *Handler {
 	return NewHandler(svc)
 }
 
@@ -51,12 +50,7 @@ func (h *Handler) SignInEmail(c *gin.Context) {
 		return
 	}
 
-	response.OK(c, SessionResource{
-		Token:        session.Token,
-		RefreshToken: session.RefreshToken,
-		ExpiresIn:    session.ExpiresIn,
-		User:         session.User,
-	})
+	response.OK(c, SessionResource(session))
 }
 
 // GetSession 处理 GET /v1/admin/auth/get-session。
@@ -110,12 +104,7 @@ func (h *Handler) Refresh(c *gin.Context) {
 		return
 	}
 
-	response.OK(c, SessionResource{
-		Token:        session.Token,
-		RefreshToken: session.RefreshToken,
-		ExpiresIn:    session.ExpiresIn,
-		User:         session.User,
-	})
+	response.OK(c, SessionResource(session))
 }
 
 // SignOut 处理 POST /v1/admin/auth/sign-out。

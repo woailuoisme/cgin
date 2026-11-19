@@ -1,4 +1,4 @@
-package v1
+package clientrealtime
 
 import (
 	"cmp"
@@ -6,7 +6,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	clientrealtime "cgin/internal/feature/client/realtime"
 	"cgin/pkg/authentication"
 	"cgin/pkg/errs"
 	platformRealtime "cgin/pkg/realtime"
@@ -15,21 +14,21 @@ import (
 
 // Handler 是实时通信端点的 HTTP 适配层。
 type Handler struct {
-	svc *clientrealtime.RealtimeService
+	svc *RealtimeService
 }
 
 // RealtimeHandler 是 Handler 的类型别名。
 type RealtimeHandler = Handler
 
 // NewHandler 构造 Handler。
-func NewHandler(svc *clientrealtime.RealtimeService) *Handler {
+func NewHandler(svc *RealtimeService) *Handler {
 	return &Handler{
 		svc: svc,
 	}
 }
 
 // NewRealtimeHandler 兼容构造函数。
-func NewRealtimeHandler(svc *clientrealtime.RealtimeService) *Handler {
+func NewRealtimeHandler(svc *RealtimeService) *Handler {
 	return NewHandler(svc)
 }
 

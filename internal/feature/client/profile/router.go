@@ -1,4 +1,4 @@
-package v1
+package clientprofile
 
 import (
 	"github.com/gin-gonic/gin"

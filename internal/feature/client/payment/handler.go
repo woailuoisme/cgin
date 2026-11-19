@@ -1,4 +1,4 @@
-package v1
+package clientpayment
 
 import (
 	"log/slog"
@@ -6,7 +6,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	clientpayment "cgin/internal/feature/client/payment"
 	"cgin/pkg/errs"
 	"cgin/pkg/logger"
 	"cgin/pkg/payment"
@@ -14,7 +13,7 @@ import (
 
 // Handler 承接支付渠道的 Webhook 异步通知与客户端同步跳转。
 type Handler struct {
-	svc     *clientpayment.PaymentService
+	svc     *PaymentService
 	gateway payment.Gateway
 }
 
@@ -22,7 +21,7 @@ type Handler struct {
 type PaymentHandler = Handler
 
 // NewHandler 构造支付回调 HTTP 处理器，网关自 svc 取得，无需重复注入。
-func NewHandler(svc *clientpayment.PaymentService) *Handler {
+func NewHandler(svc *PaymentService) *Handler {
 	var gw payment.Gateway
 	if svc != nil {
 		gw = svc.Gateway()
@@ -31,7 +30,7 @@ func NewHandler(svc *clientpayment.PaymentService) *Handler {
 }
 
 // NewPaymentHandler 构造 PaymentHandler。
-func NewPaymentHandler(svc *clientpayment.PaymentService) *Handler {
+func NewPaymentHandler(svc *PaymentService) *Handler {
 	return NewHandler(svc)
 }
 
@@ -60,7 +59,7 @@ func (h *Handler) HandleNotification(c *gin.Context) {
 		logger.FromContext(c.Request.Context()).WarnContext(c.Request.Context(), "unsupported payment channel callback received",
 			slog.String("channel", pathParams.Channel),
 		)
-		err := errs.BadRequest(clientpayment.MsgUnsupportedChannel)
+		err := errs.BadRequest(MsgUnsupportedChannel)
 		_ = c.Error(err)
 		return
 	}

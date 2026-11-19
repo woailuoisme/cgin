@@ -1,4 +1,4 @@
-package v1
+package clientrealtime
 
 import (
 	"github.com/gin-gonic/gin"

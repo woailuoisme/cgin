@@ -1,28 +1,27 @@
-package v1
+package clientprofile
 
 import (
 	"github.com/gin-gonic/gin"
 
-	clientprofile "cgin/internal/feature/client/profile"
 	"cgin/pkg/authentication"
 	"cgin/pkg/response"
 )
 
 // Handler 是本人档案端点的 HTTP 适配层。
 type Handler struct {
-	svc *clientprofile.ProfileService
+	svc *ProfileService
 }
 
 // ProfileHandler 是 Handler 的别名，保证向后兼容。
 type ProfileHandler = Handler
 
 // NewHandler 构造 Handler。
-func NewHandler(svc *clientprofile.ProfileService) *Handler {
+func NewHandler(svc *ProfileService) *Handler {
 	return &Handler{svc: svc}
 }
 
 // NewProfileHandler 构造 ProfileHandler。
-func NewProfileHandler(svc *clientprofile.ProfileService) *Handler {
+func NewProfileHandler(svc *ProfileService) *Handler {
 	return NewHandler(svc)
 }
 

@@ -1,10 +1,9 @@
-package v1
+package clientauth
 
 import (
 	"github.com/gin-gonic/gin"
 
-	clientauth "cgin/internal/feature/client/auth"
-	userv1 "cgin/internal/feature/client/user/v1"
+	clientuser "cgin/internal/feature/client/user"
 	"cgin/pkg/authentication"
 	"cgin/pkg/response"
 	"cgin/pkg/validator"
@@ -12,19 +11,19 @@ import (
 
 // Handler 是认证特性的 HTTP 适配层。
 type Handler struct {
-	svc *clientauth.AuthService
+	svc *AuthService
 }
 
 // AuthHandler 是 Handler 的类型别名。
 type AuthHandler = Handler
 
 // NewHandler 构造 Handler。
-func NewHandler(svc *clientauth.AuthService) *Handler {
+func NewHandler(svc *AuthService) *Handler {
 	return &Handler{svc: svc}
 }
 
 // NewAuthHandler 兼容构造函数。
-func NewAuthHandler(svc *clientauth.AuthService) *Handler {
+func NewAuthHandler(svc *AuthService) *Handler {
 	return NewHandler(svc)
 }
 
@@ -47,7 +46,7 @@ func (h *Handler) SignUpEmail(c *gin.Context) {
 		return
 	}
 
-	session, err := h.svc.SignUpEmail(c.Request.Context(), clientauth.SignUpParams{
+	session, err := h.svc.SignUpEmail(c.Request.Context(), SignUpParams{
 		Name:       body.Name,
 		Email:      body.Email,
 		Password:   body.Password,
@@ -62,7 +61,7 @@ func (h *Handler) SignUpEmail(c *gin.Context) {
 		Token:        session.Token,
 		RefreshToken: session.RefreshToken,
 		ExpiresIn:    session.ExpiresIn,
-		User:         userv1.ProjectUser(session.User),
+		User:         clientuser.ProjectUser(session.User),
 	})
 }
 
@@ -93,7 +92,7 @@ func (h *Handler) SignInEmail(c *gin.Context) {
 		Token:        session.Token,
 		RefreshToken: session.RefreshToken,
 		ExpiresIn:    session.ExpiresIn,
-		User:         userv1.ProjectUser(session.User),
+		User:         clientuser.ProjectUser(session.User),
 	})
 }
 
@@ -124,7 +123,7 @@ func (h *Handler) SignInUsername(c *gin.Context) {
 		Token:        session.Token,
 		RefreshToken: session.RefreshToken,
 		ExpiresIn:    session.ExpiresIn,
-		User:         userv1.ProjectUser(session.User),
+		User:         clientuser.ProjectUser(session.User),
 	})
 }
 
@@ -182,7 +181,7 @@ func (h *Handler) GetSession(c *gin.Context) {
 		_ = c.Error(err)
 		return
 	}
-	response.OK(c, GetSessionResource{User: userv1.ProjectUser(u)})
+	response.OK(c, GetSessionResource{User: clientuser.ProjectUser(u)})
 }
 
 // Refresh 处理 POST /v1/auth/token/refresh。
@@ -214,7 +213,7 @@ func (h *Handler) Refresh(c *gin.Context) {
 		Token:        session.Token,
 		RefreshToken: session.RefreshToken,
 		ExpiresIn:    session.ExpiresIn,
-		User:         userv1.ProjectUser(session.User),
+		User:         clientuser.ProjectUser(session.User),
 	})
 }
 
@@ -322,12 +321,7 @@ func (h *Handler) ResetPassword(c *gin.Context) {
 		return
 	}
 
-	if err := h.svc.ResetPassword(c.Request.Context(), clientauth.ResetPasswordParams{
-		Email:       body.Email,
-		Token:       body.Token,
-		OTP:         body.OTP,
-		NewPassword: body.NewPassword,
-	}); err != nil {
+	if err := h.svc.ResetPassword(c.Request.Context(), ResetPasswordParams(body)); err != nil {
 		_ = c.Error(err)
 		return
 	}

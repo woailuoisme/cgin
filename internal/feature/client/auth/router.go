@@ -1,4 +1,4 @@
-package v1
+package clientauth
 
 import (
 	"github.com/gin-gonic/gin"

@@ -21,7 +21,6 @@ import (
 	"cgin/internal/config"
 	"cgin/internal/enum"
 	clientrealtime "cgin/internal/feature/client/realtime"
-	realtimev1 "cgin/internal/feature/client/realtime/v1"
 	"cgin/pkg/authentication"
 	platformRealtime "cgin/pkg/realtime"
 )
@@ -144,7 +143,7 @@ func TestHandlerHTTP(t *testing.T) {
 	gw, err := platformRealtime.NewManager(&cfg.Realtime, reg)
 	require.NoError(t, err)
 	svc := clientrealtime.NewRealtimeService(clientrealtime.RealtimeDeps{Gateway: gw, Cfg: cfg, Secret: cfg.Realtime.Secret})
-	handler := realtimev1.NewHandler(svc)
+	handler := clientrealtime.NewHandler(svc)
 
 	router := gin.New()
 
@@ -166,7 +165,7 @@ func TestHandlerHTTP(t *testing.T) {
 		router.ServeHTTP(w, req)
 
 		require.Equal(t, http.StatusOK, w.Code)
-		var res realtimev1.TokenResponse
+		var res clientrealtime.TokenResponse
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &res))
 		assert.NotEmpty(t, res.Token)
 		assert.Equal(t, cfg.Realtime.URL, res.WSURL)

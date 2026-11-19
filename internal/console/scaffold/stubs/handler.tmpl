@@ -1,29 +1,28 @@
-package {{ .HandlerPackage }}
+package {{ .ServicePackage }}
 
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/samber/lo"
 
 	"cgin/internal/database/sqlc"
-	{{ .ServicePackage }} "{{ .ServiceImportPath }}"
 	"cgin/pkg/response"
 )
 
 // Handler 负责处理 {{ .ChineseName }} 相关的 HTTP 交互。
 type Handler struct {
-	svc {{ .ServicePackage }}.{{ .PascalName }}Service
+	svc {{ .PascalName }}Service
 }
 
 // {{ .PascalName }}Handler 是 Handler 的类型别名。
 type {{ .PascalName }}Handler = Handler
 
 // NewHandler 实例化 {{ .ChineseName }} 控制器。
-func NewHandler(svc {{ .ServicePackage }}.{{ .PascalName }}Service) *Handler {
+func NewHandler(svc {{ .PascalName }}Service) *Handler {
 	return &Handler{svc: svc}
 }
 
 // New{{ .PascalName }}Handler 兼容构造函数。
-func New{{ .PascalName }}Handler(svc {{ .ServicePackage }}.{{ .PascalName }}Service) *Handler {
+func New{{ .PascalName }}Handler(svc {{ .PascalName }}Service) *Handler {
 	return NewHandler(svc)
 }
 

@@ -16,7 +16,6 @@ import (
 
 	"cgin/internal/enum"
 	clientprofile "cgin/internal/feature/client/profile"
-	profilev1 "cgin/internal/feature/client/profile/v1"
 	"cgin/internal/user"
 	"cgin/pkg/authentication"
 	"cgin/pkg/errs"
@@ -36,7 +35,7 @@ func TestMain(m *testing.M) {
 
 // TestUpdateProfileRequestShape 校验自助更新只暴露 Q27 允许的字段。
 func TestUpdateProfileRequestShape(t *testing.T) {
-	var request profilev1.UpdateProfileBody
+	var request clientprofile.UpdateProfileBody
 	require.NoError(t, json.Unmarshal([]byte(`{
 		"name":"Alice",
 		"avatar_path":null,
@@ -70,7 +69,7 @@ func TestUploadAvatarValidation(t *testing.T) {
 		},
 	}
 	users := &fakeUsers{profile: user.Profile{}}
-	h := profilev1.NewHandler(clientprofile.MustNewProfileService(clientprofile.ProfileDeps{Users: users, Storage: storage}))
+	h := clientprofile.NewHandler(clientprofile.MustNewProfileService(clientprofile.ProfileDeps{Users: users, Storage: storage}))
 
 	newTestEngine := func(withAuth bool) *gin.Engine {
 		engine := gin.New()
@@ -163,7 +162,7 @@ func TestUploadAvatarWritesAvatarPath(t *testing.T) {
 func newAvatarEngine(t *testing.T, storage *fakeStorage, users *fakeUsers) *gin.Engine {
 	t.Helper()
 
-	h := profilev1.NewHandler(clientprofile.MustNewProfileService(clientprofile.ProfileDeps{Users: users, Storage: storage}))
+	h := clientprofile.NewHandler(clientprofile.MustNewProfileService(clientprofile.ProfileDeps{Users: users, Storage: storage}))
 	engine := gin.New()
 	engine.Use(func(c *gin.Context) {
 		c.Request = c.Request.WithContext(authentication.With(c.Request.Context(), authentication.Identity{

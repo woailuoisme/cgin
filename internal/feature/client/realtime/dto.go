@@ -1,9 +1,8 @@
-package v1
+package clientrealtime
 
 import (
 	"time"
 
-	clientrealtime "cgin/internal/feature/client/realtime"
 	platformRealtime "cgin/pkg/realtime"
 )
 
@@ -36,7 +35,7 @@ type (
 )
 
 // ToTokenResource 将服务层结果转换为契约响应。
-func ToTokenResource(res *clientrealtime.TokenResult) *TokenResource {
+func ToTokenResource(res *TokenResult) *TokenResource {
 	if res == nil {
 		return nil
 	}

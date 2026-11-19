@@ -28,7 +28,6 @@ import (
 
 	"cgin/internal/config"
 	clientrealtime "cgin/internal/feature/client/realtime"
-	realtimev1 "cgin/internal/feature/client/realtime/v1"
 	platformRealtime "cgin/pkg/realtime"
 )
 
@@ -294,7 +293,7 @@ func TestRealtime_ProxySubscribeCallbackContract(t *testing.T) {
 		Cfg:     appCfg,
 		Secret:  appCfg.Realtime.Secret,
 	})
-	handler := realtimev1.NewHandler(svc)
+	handler := clientrealtime.NewHandler(svc)
 
 	router := gin.New()
 	router.POST("/v1/realtime/proxy/subscribe", handler.ProxySubscribe)

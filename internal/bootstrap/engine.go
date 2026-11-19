@@ -9,14 +9,14 @@ import (
 
 	"cgin/internal/config"
 	"cgin/internal/feature/admin"
-	authadminv1 "cgin/internal/feature/admin/auth/v1"
-	useradminv1 "cgin/internal/feature/admin/user/v1"
+	adminauth "cgin/internal/feature/admin/auth"
+	adminuser "cgin/internal/feature/admin/user"
 	"cgin/internal/feature/client"
-	authclientv1 "cgin/internal/feature/client/auth/v1"
-	mediaclientv1 "cgin/internal/feature/client/media/v1"
-	paymentclientv1 "cgin/internal/feature/client/payment/v1"
-	profileclientv1 "cgin/internal/feature/client/profile/v1"
-	realtimeclientv1 "cgin/internal/feature/client/realtime/v1"
+	clientauth "cgin/internal/feature/client/auth"
+	clientmedia "cgin/internal/feature/client/media"
+	clientpayment "cgin/internal/feature/client/payment"
+	clientprofile "cgin/internal/feature/client/profile"
+	clientrealtime "cgin/internal/feature/client/realtime"
 	"cgin/internal/feature/system"
 	"cgin/internal/middleware"
 	"cgin/internal/middleware/global"
@@ -42,15 +42,15 @@ func zeroHandlers() routeHandlers {
 	return routeHandlers{
 		system: &system.SystemHandler{},
 		client: client.Handlers{
-			Auth:     &authclientv1.Handler{},
-			Profile:  &profileclientv1.Handler{},
-			Media:    &mediaclientv1.Handler{},
-			Payment:  &paymentclientv1.Handler{},
-			Realtime: &realtimeclientv1.Handler{},
+			Auth:     &clientauth.Handler{},
+			Profile:  &clientprofile.Handler{},
+			Media:    &clientmedia.Handler{},
+			Payment:  &clientpayment.Handler{},
+			Realtime: &clientrealtime.Handler{},
 		},
 		admin: admin.Handlers{
-			Auth: &authadminv1.Handler{},
-			User: &useradminv1.Handler{},
+			Auth: &adminauth.Handler{},
+			User: &adminuser.Handler{},
 		},
 	}
 }

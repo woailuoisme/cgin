@@ -1,30 +1,29 @@
-package v1
+package adminuser
 
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/samber/lo"
 
 	"cgin/internal/database/sqlc"
-	adminuser "cgin/internal/feature/admin/user"
 	"cgin/internal/user"
 	"cgin/pkg/response"
 )
 
 // Handler 是管理端用户 CRUD 的 HTTP 适配层。
 type Handler struct {
-	svc *adminuser.UserService
+	svc *UserService
 }
 
 // UserHandler 是 Handler 的类型别名。
 type UserHandler = Handler
 
 // NewHandler 构造 Handler。
-func NewHandler(svc *adminuser.UserService) *Handler {
+func NewHandler(svc *UserService) *Handler {
 	return &Handler{svc: svc}
 }
 
 // NewUserHandler 兼容构造函数。
-func NewUserHandler(svc *adminuser.UserService) *Handler {
+func NewUserHandler(svc *UserService) *Handler {
 	return NewHandler(svc)
 }
 

@@ -15,7 +15,6 @@ import (
 
 	"cgin/internal/config"
 	clientpayment "cgin/internal/feature/client/payment"
-	paymentv1 "cgin/internal/feature/client/payment/v1"
 	"cgin/internal/middleware/global"
 	"cgin/pkg/logger"
 	"cgin/pkg/payment"
@@ -41,12 +40,12 @@ func setupPaymentTest(t *testing.T) (*gin.Engine, *clientpayment.PaymentService,
 	require.NoError(t, err)
 
 	svc := clientpayment.NewPaymentService(mgr, nil, cfg, nil)
-	handler := paymentv1.NewHandler(svc)
+	handler := clientpayment.NewHandler(svc)
 
 	engine := gin.New()
 	engine.Use(global.New(global.Deps{}).ErrorHandler())
 	v1 := engine.Group("/v1")
-	paymentv1.RegisterRoutes(v1, handler, nil)
+	clientpayment.RegisterRoutes(v1, handler, nil)
 
 	return engine, svc, mgr
 }
@@ -382,11 +381,11 @@ func TestHandleNotification_GatewayNotInitialized(t *testing.T) {
 	}
 	// paymentManager 为 nil
 	svc := clientpayment.NewPaymentService(nil, nil, cfg, nil)
-	handler := paymentv1.NewHandler(svc)
+	handler := clientpayment.NewHandler(svc)
 
 	engine := gin.New()
 	v1 := engine.Group("/v1")
-	paymentv1.RegisterRoutes(v1, handler, nil)
+	clientpayment.RegisterRoutes(v1, handler, nil)
 
 	req := httptest.NewRequest(
 		http.MethodPost,
