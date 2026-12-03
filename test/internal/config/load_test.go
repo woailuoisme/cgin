@@ -209,3 +209,128 @@ func TestLoadReportsMalformedDotEnv(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), ".env", "报错应当指向文件本身")
 }
+
+// TestLoadLayeredDotEnvAndGodotenvSyntax 验证 4 层环境文件覆盖顺序、test 环境跳过 .env.local、
+// godotenv 语法（行内注释/多行值/转义）以及不污染进程全局 os.Environ()。
+func TestLoadLayeredDotEnvAndGodotenvSyntax(t *testing.T) {
+	t.Run("四层按优先级叠加且进程环境变量优先级最高", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		setRequiredEnv(t)
+		unsetEnv(t, "APP_ENV", "APP_NAME", "LOG_LEVEL", "MAIL_FROM_NAME", "APP_PORT")
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env"), []byte(
+			"APP_ENV=development\n"+
+				"APP_NAME=from-base # 行内注释应被忽略\n"+
+				"LOG_LEVEL=warn\n"+
+				"MAIL_FROM_NAME=base-mailer\n"+
+				"APP_PORT=3300\n",
+		), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.local"), []byte(
+			"APP_NAME=from-local\n"+
+				"LOG_LEVEL=info\n"+
+				"MAIL_FROM_NAME=local-mailer\n",
+		), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.development"), []byte(
+			"LOG_LEVEL=debug\n"+
+				"MAIL_FROM_NAME=dev-mailer\n",
+		), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.development.local"), []byte(
+			"MAIL_FROM_NAME=\"line1\\nline2\"\n",
+		), 0o600))
+
+		t.Setenv("APP_PORT", "4400")
+
+		cfg, err := config.Load()
+		require.NoError(t, err)
+		assert.Equal(t, "development", cfg.App.Env)
+		assert.Equal(t, "from-local", cfg.App.Name)
+		assert.Equal(t, "debug", cfg.Log.Level)
+		assert.Equal(t, "line1\nline2", cfg.Mail.FromName)
+		assert.Equal(t, 4400, cfg.App.Port)
+
+		// godotenv.Read 不得通过 os.Setenv 污染进程级环境变量
+		_, leaked := os.LookupEnv("MAIL_FROM_NAME")
+		assert.False(t, leaked, "读取 .env 系列文件不得写入进程全局 os.Environ")
+	})
+
+	t.Run("APP_ENV=test 跳过 .env.local 但仍叠加 .env.test 与 .env.test.local", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		setRequiredEnv(t)
+		unsetEnv(t, "APP_NAME", "LOG_LEVEL", "MAIL_FROM_NAME")
+		t.Setenv("APP_ENV", "test")
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env"), []byte(
+			"APP_NAME=from-base\nLOG_LEVEL=info\nMAIL_FROM_NAME=base-mailer\n",
+		), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.local"), []byte(
+			"APP_NAME=should-be-skipped\n",
+		), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.test"), []byte(
+			"LOG_LEVEL=error\n",
+		), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.test.local"), []byte(
+			"MAIL_FROM_NAME=test-local-mailer\n",
+		), 0o600))
+
+		cfg, err := config.Load()
+		require.NoError(t, err)
+		assert.Equal(t, "from-base", cfg.App.Name)
+		assert.Equal(t, "error", cfg.Log.Level)
+		assert.Equal(t, "test-local-mailer", cfg.Mail.FromName)
+	})
+
+	t.Run("进程环境变量 APP_ENV 覆盖 .env 的 test 时仍加载 .env.local", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		setRequiredEnv(t)
+		unsetEnv(t, "APP_NAME")
+		t.Setenv("APP_ENV", "development")
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env"), []byte("APP_ENV=test\nAPP_NAME=from-base\n"), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.local"), []byte("APP_NAME=from-local\n"), 0o600))
+
+		cfg, err := config.Load()
+		require.NoError(t, err)
+		assert.Equal(t, "development", cfg.App.Env)
+		assert.Equal(t, "from-local", cfg.App.Name)
+	})
+
+	t.Run("APP_ENV=local 时不读取 .env.local.local", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		setRequiredEnv(t)
+		unsetEnv(t, "APP_NAME")
+		t.Setenv("APP_ENV", "local")
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.local"), []byte("APP_NAME=local-only\n"), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.local.local"), []byte("APP_NAME=ignored\n"), 0o600))
+
+		cfg, err := config.Load()
+		require.NoError(t, err)
+		assert.Equal(t, "local-only", cfg.App.Name)
+	})
+
+	t.Run("支持多行引号与行内注释且叠加层报错携带文件名", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		setRequiredEnv(t)
+		unsetEnv(t, "APP_ENV", "APP_NAME", "MAIL_FROM_NAME")
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env"), []byte(
+			"APP_NAME=cgin # 注释\n"+
+				"MAIL_FROM_NAME=\"multi\nline\"\n",
+		), 0o600))
+
+		cfg, err := config.Load()
+		require.NoError(t, err)
+		assert.Equal(t, "cgin", cfg.App.Name)
+		assert.Equal(t, "multi\nline", cfg.Mail.FromName)
+
+		require.NoError(t, os.WriteFile(filepath.Join(dir, ".env.local"), []byte("BROKEN=\"unterminated\n"), 0o600))
+		_, err = config.Load()
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), ".env.local")
+	})
+}

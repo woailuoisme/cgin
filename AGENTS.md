@@ -34,8 +34,8 @@
 
 | 命令分类 | 执行指令 | 功能说明与关键约束 |
 | :--- | :--- | :--- |
-| **开发与运行** | `just dev` | 多进程并发热重载（基于 `process-compose` 统一编排并启动 API 与 Worker 双 Air 实例，交互式 TUI 面板）。 |
-| | `just dev-stream` | 多进程并发热重载（纯终端流式日志输出，无 TUI 面板）。 |
+| **开发与运行** | `just dev` | 多进程并发热重载（基于 `dekit` 统一编排并启动 API 与 Worker 双 Air 实例，交互式 TUI 面板）。 |
+| | `just dev-stream` | 多进程并发热重载（后台常驻，日志用 `dekit attach api|worker` 查看）。 |
 | | `just dev-api` | 仅启动 API 服务的 Air 热重载（自动释放端口占用）。 |
 | | `just dev-worker` | 仅启动 Worker 服务的 Air 热重载（基于 `.air.worker.toml`）。 |
 | | `just run [ARGS]` | 直接运行 API 服务（如 `just run --port 3400`）。 |

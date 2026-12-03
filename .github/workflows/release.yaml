@@ -1,8 +1,8 @@
 # GitHub Actions — 统一发布流水线 (Release & Delivery)
-# 职责分工:
-#   1. docker-build:   构建 Linux amd64 容器镜像并推送到 GHCR
-#   2. helm-release:   提取版本，打包并以 OCI 协议推送 Helm Chart 至 GHCR
-#   3. github-release: git-cliff 提取提交日志并创建正式 GitHub Release
+# 单一 Job 顺序执行:
+#   1. 构建 Linux amd64/arm64 多架构容器镜像并推送到 GHCR
+#   2. 提取版本，打包并以 OCI 协议推送 Helm Chart 至 GHCR
+#   3. 仅在 v* Tag 触发时，通过 git-cliff 提取变更日志并创建 GitHub Release
 
 name: Release & Delivery
 
@@ -25,18 +25,23 @@ defaults:
     shell: bash
 
 jobs:
-  # ── 阶段 1: 构建 Docker 镜像并推送至 GHCR ────────────────────────────────
-  docker-build:
-    name: Build & Push Docker Image
+  release:
+    name: Release & Delivery
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # ── 1. 构建 Docker 镜像并推送至 GHCR ────────────────────────────────
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -62,7 +67,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -73,19 +78,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # ── 阶段 2: 打包并推送 Helm Chart 至 GHCR (OCI) ─────────────────────────
-  helm-release:
-    name: Push Helm Chart (OCI)
-    runs-on: ubuntu-24.04
-    needs: [docker-build]
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
+      # ── 2. 打包并推送 Helm Chart 至 GHCR (OCI) ──────────────────────────
       - name: Publish Helm Chart to GHCR
         run: |
           set -euo pipefail
@@ -105,22 +98,9 @@ jobs:
           helm package ./helm/cgin --version "${SEMVER}" --app-version "${VERSION}" -d dist
           helm push dist/*.tgz "${OCI_TARGET}"
 
-  # ── 阶段 3: 创建 GitHub Release 并附带变更日志 ────────────────────────────
-  github-release:
-    name: Create GitHub Release
-    runs-on: ubuntu-24.04
-    needs: [helm-release]
-    if: startsWith(github.ref, 'refs/tags/v')
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
+      # ── 3. 创建 GitHub Release 并附带变更日志 ─────────────────────────────
       - name: Generate Changelog with git-cliff
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: orhun/git-cliff-action@v4
         id: git-cliff
         with:
@@ -129,6 +109,7 @@ jobs:
           OUTPUT: RELEASE_NOTES.md
 
       - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md

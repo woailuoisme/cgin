@@ -63,10 +63,10 @@ graph TD
 
 2. **开发模式运行**：
    ```bash
-   # 并行热重载 API 与 Worker（带 process-compose TUI 面板）
+   # 并行热重载 API 与 Worker（带 dekit TUI 面板）
    just dev
 
-   # 纯终端流式日志输出（无 TUI）
+   # 后台启动，日志用 dekit attach api|worker 查看
    just dev-stream
    ```
 

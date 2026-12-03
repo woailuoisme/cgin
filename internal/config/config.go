@@ -2,16 +2,17 @@
 package config
 
 import (
-	"bufio"
 	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
 	"maps"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/caarlos0/env/v11"
+	"github.com/joho/godotenv"
 )
 
 const (
@@ -107,7 +108,7 @@ func Default() *Config {
 	return &Config{
 		App: AppConfig{
 			Name: defaultAppName,
-			Env:  "local",
+			Env:  envLocal,
 		},
 		CORS: CORSConfig{
 			AllowedOrigins: []string{"*"},
@@ -123,76 +124,48 @@ func dropBlankSingleton(values []string) []string {
 	return values
 }
 
-// loadEnvironment 合并 .env 文件与进程环境变量，后者覆盖前者。
+// loadEnvironment 按 4 层约定（.env → .env.local → .env.<APP_ENV> → .env.<APP_ENV>.local）
+// 合并环境文件并叠加进程环境变量，后者优先级最高。
+// 注意：各层由 godotenv.Read 按单文件独立解析，文件内的 ${VAR} 展开仅可见同文件与 os.Environ()，不跨层引用前置文件键值。
 func loadEnvironment() (map[string]string, error) {
-	environment, err := readDotEnv(dotenvPath)
+	environment, err := readEnvFile(dotenvPath)
 	if err != nil {
 		return nil, err
 	}
+
+	procAppEnv := strings.TrimSpace(os.Getenv("APP_ENV"))
+	if cmp.Or(procAppEnv, strings.TrimSpace(environment["APP_ENV"])) != envTest {
+		localValues, err := readEnvFile(".env.local")
+		if err != nil {
+			return nil, err
+		}
+		maps.Copy(environment, localValues)
+	}
+
+	appEnv := cmp.Or(procAppEnv, strings.TrimSpace(environment["APP_ENV"]), envLocal)
+	if appEnv != envLocal && slices.Contains(knownEnvs, appEnv) {
+		for _, path := range []string{".env." + appEnv, ".env." + appEnv + ".local"} {
+			layer, err := readEnvFile(path)
+			if err != nil {
+				return nil, err
+			}
+			maps.Copy(environment, layer)
+		}
+	}
+
 	maps.Copy(environment, env.ToMap(os.Environ()))
 	return environment, nil
 }
 
-// readDotEnv 逐行解析 KEY=VALUE 环境文件，支持成对引号与 export 前缀；不支持行内注释。
-// 文件不存在视为没有本地覆盖；格式错误必须失败，避免静默退化为默认值。
-func readDotEnv(path string) (map[string]string, error) {
-	values := make(map[string]string)
-
-	file, err := os.Open(path)
+// readEnvFile 使用 godotenv.Read 解析环境文件并返回键值对，不修改进程级 os.Environ()。
+// 文件不存在视为没有该层覆盖；语法或读取错误必须包装文件路径并立即失败。
+func readEnvFile(path string) (map[string]string, error) {
+	values, err := godotenv.Read(path)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return values, nil
+			return make(map[string]string), nil
 		}
-		return nil, fmt.Errorf("config: load %s failed: %w", path, err)
-	}
-	defer func() { _ = file.Close() }()
-
-	scanner := bufio.NewScanner(file)
-	lineNumber := 0
-	for scanner.Scan() {
-		lineNumber++
-		line := strings.TrimSpace(scanner.Text())
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-
-		line = strings.TrimPrefix(line, "export ")
-		key, raw, ok := strings.Cut(line, "=")
-		key = strings.TrimSpace(key)
-		if !ok || key == "" {
-			return nil, fmt.Errorf("config: load %s failed: line %d is not KEY=VALUE", path, lineNumber)
-		}
-
-		value, err := unquoteValue(strings.TrimSpace(raw))
-		if err != nil {
-			return nil, fmt.Errorf("config: load %s failed: line %d: %w", path, lineNumber, err)
-		}
-		values[key] = value
-	}
-	if err := scanner.Err(); err != nil {
 		return nil, fmt.Errorf("config: load %s failed: %w", path, err)
 	}
 	return values, nil
-}
-
-// unquoteValue 去除成对引号；引号未闭合时报错而不是原样保留。
-func unquoteValue(raw string) (string, error) {
-	if raw == "" {
-		return "", nil
-	}
-
-	switch raw[0] {
-	case '"':
-		if len(raw) < 2 || raw[len(raw)-1] != '"' {
-			return "", errors.New("unterminated double quote")
-		}
-		return raw[1 : len(raw)-1], nil
-	case '\'':
-		if len(raw) < 2 || raw[len(raw)-1] != '\'' {
-			return "", errors.New("unterminated single quote")
-		}
-		return raw[1 : len(raw)-1], nil
-	default:
-		return raw, nil
-	}
 }

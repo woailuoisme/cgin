@@ -16,6 +16,7 @@ import (
 	"cgin/internal/user"
 	"cgin/pkg/errs"
 	"cgin/pkg/excel"
+	"cgin/test/testutil"
 )
 
 func TestUserExportAndImportRoundTrip(t *testing.T) {
@@ -68,21 +69,22 @@ func TestUserExportAndImportRoundTrip(t *testing.T) {
 	assert.Equal(t, 2, result.SuccessRows)
 	assert.Equal(t, 0, result.FailedRows)
 	assert.False(t, result.HasErrors())
-	require.Len(t, imported, 2)
 
-	assert.Equal(t, adminuser.UserRow{
-		Name:   "Alice Smith",
-		Email:  "alice@example.com",
-		Role:   enum.RoleAdmin,
-		Status: enum.StatusActive,
-	}, imported[0])
-
-	assert.Equal(t, adminuser.UserRow{
-		Name:   "Bob Jones",
-		Email:  "bob@example.com",
-		Role:   enum.RoleUser,
-		Status: enum.StatusSuspended,
-	}, imported[1])
+	wantRows := []adminuser.UserRow{
+		{
+			Name:   "Alice Smith",
+			Email:  "alice@example.com",
+			Role:   enum.RoleAdmin,
+			Status: enum.StatusActive,
+		},
+		{
+			Name:   "Bob Jones",
+			Email:  "bob@example.com",
+			Role:   enum.RoleUser,
+			Status: enum.StatusSuspended,
+		},
+	}
+	testutil.AssertEqual(t, wantRows, imported)
 }
 
 func TestUserImport_DefaultRoleStatusAndValidation(t *testing.T) {

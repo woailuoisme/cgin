@@ -34,9 +34,8 @@ curl https://api.example.com/v1/users/me \
 
 | 环境                         | API Base URL                           | 说明                   |
 | :--------------------------- | :------------------------------------- | :--------------------- |
-| **开发环境 (Dev)**     | `http://localhost:{port}/v1`         | 本地开发与联调         |
-| **测试环境 (Staging)** | `https://staging-api.example.com/v1` | 集成测试与验收         |
-| **生产环境 (Prod)**    | `https://api.example.com/v1`         | 线上环境（强制 HTTPS） |
+| **测试环境 (Stage)** | `https://api.stage.example.com/v1` | 集成测试与验收         |
+| **生产环境 (Prod)**  | `https://api.example.com/v1`       | 线上环境（强制 HTTPS） |
 
 - 版本号位于路径首段：`/{version}/{resources}`，当前稳定版本为 `v1`。
 - 生产环境仅接受 **HTTPS** 请求，请勿在生产环境使用明文 HTTP。
@@ -73,7 +72,7 @@ curl https://api.example.com/v1/users/me \
 
 ---
 
-## 3. 认证、请求头与并发控制 (Authentication, Headers & Concurrency)
+## 3. 认证与请求头 (Authentication & Headers)
 
 ### 3.1 认证方式 (Authentication)
 
@@ -90,23 +89,18 @@ Authorization: Bearer <your_access_token>
 
 **安全提示**：请仅在请求头中传递令牌，不要将令牌拼接到 URL、写入日志或落盘到客户端明文存储。
 
-**令牌载荷说明**：访问令牌除标准声明外还携带 `role`（系统角色）与 `tokenType`（令牌类型，取值 `access` / `refresh`）两项声明，授权判定直接依据 `role`。**角色变更不会作用于已签发的访问令牌**：旧令牌会继续携带旧角色直到过期；续签（`POST /v1/auth/token/refresh`）时角色取数据库中的最新值，因此改角色会在下一次续签后生效。如需让某枚令牌立即失效，请使用登出/撤销接口将其写入黑名单。`role` 属于服务端内部声明，客户端不得据此做任何权限判断，一切以接口返回的 `403 Forbidden` 为准。
-
-**多实例部署说明**：令牌撤销与限流配额由服务端共享存储承载，任一副本上的登出/撤销对所有副本立即生效，无需会话粘性。
+**令牌说明**：角色变更不影响已签发的访问令牌，续签后生效；需立即失效请调用登出/撤销接口。客户端不得解析令牌做权限判断，一切以 `403 Forbidden` 为准。
 
 ### 3.2 标准请求头 (Request Headers)
 
 | 请求头                        | 必需 | 描述                                                     | 示例                                     |
 | :---------------------------- | :--: | :------------------------------------------------------- | :--------------------------------------- |
-| **`Content-Type`**    |  ✅  | 请求体媒体类型                                           | `application/json`                     |
-| **`Accept`**          |  ✅  | 客户端期望的响应格式                                     | `application/json`                     |
+| **`Content-Type`**    |  是  | 请求体媒体类型                                           | `application/json`                     |
+| **`Accept`**          |  是  | 客户端期望的响应格式                                     | `application/json`                     |
 | **`Authorization`**   | 条件 | 访问受保护资源的 Bearer Token                            | `Bearer eyJhbGci...`                   |
-| **`x-request-id`**    |  ❌  | 全链路追踪 ID；未提供时由服务端生成，并在响应头回写      | `req_019572d4a6c878b18cf0`             |
+| **`x-request-id`**    |  否  | 全链路追踪 ID；未提供时由服务端生成，并在响应头回写      | `req_019572d4a6c878b18cf0`             |
 | **`Idempotency-Key`** | 可选 | 非幂等写操作的去重键（36 字符 UUID）；携带则去重并回放首次响应，未携带行为不变 | `019572d4-a6c8-78b1-8cf0-281b94c032a1` |
-| **`If-None-Match`**   | 未实现 | 条件读取：资源未变化时返回`304 Not Modified`，节省带宽 | `W/"019572d4a6c878b1"`                 |
 
-> 上表标为「未实现」的请求头当前**会被服务端忽略**，不产生任何效果，详见 3.4。
->
 > 本 API 只使用 `application/json`：不实现 415/406 内容协商——`Accept` 与 `Content-Type` 不匹配不会单独报错，请求体结构有问题时仍返回 400。
 
 ### 3.3 幂等请求 (Idempotency)
@@ -124,21 +118,6 @@ Authorization: Bearer <your_access_token>
   - Key 默认保留 30 分钟，可通过中间件配置调整；
   - 幂等作用域按认证用户 / 凭据 / 会话 / 客户端标识 / IP+UA 隔离，不同主体使用相同 Key 互不影响。
 
-### 3.4 条件读取与缓存协商 (Conditional Reads)
-
-> **当前版本不支持。** 本版本不返回 `ETag`，也不处理 `If-None-Match`，`304 Not Modified` 不会被返回；所有 `GET` 均返回完整响应体。以下为规划中的语义。
-
-- `GET /{version}/{resources}/{id}` 的响应头携带实体标签：`ETag: W/"<hash>"`。
-- 后续请求可携带 `If-None-Match: W/"<hash>"`；资源未变化时服务端返回 **`304 Not Modified`**（无响应体），调用方可直接复用本地缓存以节省带宽。
-
-> **关于并发更新**
->
-> 本版本**不提供** `If-Match` / `412 Precondition Failed` 的条件更新能力。并发写同一资源时为
-> **后写覆盖（last-write-wins）**，服务端不会返回冲突信号。
->
-> 调用方如需避免并发覆盖，需在应用层自行处理：读取时记录 `updatedAt`，提交前比对服务端最新值，
-> 不一致时由业务侧决定合并或提示用户。请勿依赖 `If-Match` —— 该请求头当前被忽略。
-
 ---
 
 ## 4. HTTP 方法与状态码 (HTTP Methods & Status Codes)
@@ -147,11 +126,11 @@ Authorization: Bearer <your_access_token>
 
 |         方法         | 语义                         |     幂等性     |                    成功返回                    | 典型场景                       |
 | :------------------: | :--------------------------- | :------------: | :---------------------------------------------: | :----------------------------- |
-|  **`GET`**  | 获取单个资源或列表           |    ✅ 幂等    |                   `200 OK`                   | 读取详情、分页查询             |
-|  **`POST`**  | 创建新资源或执行非 CRUD 操作 |   ❌ 非幂等   | `201 Created` / `202 Accepted` / `200 OK` | 创建实体、提交认证、异步长任务 |
-|  **`PUT`**  | 全量覆盖替换目标资源         |    ✅ 幂等    |                   `200 OK`                   | 完整替换目标配置               |
+|  **`GET`**  | 获取单个资源或列表           |    幂等    |                   `200 OK`                   | 读取详情、分页查询             |
+|  **`POST`**  | 创建新资源或执行非 CRUD 操作 |   非幂等   | `201 Created` / `200 OK` | 创建实体、提交认证 |
+|  **`PUT`**  | 全量覆盖替换目标资源         |    幂等    |                   `200 OK`                   | 完整替换目标配置               |
 | **`PATCH`** | 局部修改目标资源属性         | 视具体端点而定 |                   `200 OK`                   | 局部更新字段、变更状态         |
-| **`DELETE`** | 销毁或注销目标资源           |    ✅ 幂等    |         `204 No Content` / `200 OK`         | 删除资源、解绑关联             |
+| **`DELETE`** | 销毁或注销目标资源           |    幂等    |         `204 No Content` / `200 OK`         | 删除资源、解绑关联             |
 
 ### 4.2 响应状态码速查
 
@@ -159,9 +138,7 @@ Authorization: Bearer <your_access_token>
 | :-------- | :---------------------- | :------------------------ |
 | **`200`** | `OK`                    | 请求处理成功                    |
 | **`201`** | `CREATED`               | 资源创建成功                    |
-| **`202`** | `ACCEPTED`              | 异步长任务已受理排队（当前版本不返回，见 5.1） |
 | **`204`** | `NO_CONTENT`            | 请求成功，无返回数据体（0 字节）         |
-| **`304`** | `NOT_MODIFIED`          | 资源未变更（当前版本不返回，见 3.4）      |
 | **`400`** | `BAD_REQUEST`           | 请求格式无效、缺少必填参数或语法错误        |
 | **`401`** | `AUTH_TOKEN_INVALID` 等  | 未携带凭证，或令牌无效、已过期、已被撤销      |
 | **`403`** | `FORBIDDEN` 等           | 凭证有效但无权执行该操作（权限不足或账号受限）   |
@@ -174,7 +151,7 @@ Authorization: Bearer <your_access_token>
 | **`500`** | `INTERNAL_SERVER_ERROR` | 服务器内部异常，未捕获错误统一转为通用提示     |
 | **`504`** | `GATEWAY_TIMEOUT`       | 请求处理超时（上游数据库或依赖未在时限内响应） |
 
-> 关于第二列：2xx 与 304 的成功响应**不含 `code` 字段**（成功响应直接返回业务对象本身，见 5.1），该列对这些行给出的是状态语义名；4xx 与 5xx 行给出的是错误响应体里 `code` 字段的字面取值，标为「等」表示该状态码对应多个具体错误码，完整清单见 5.2 的错误码清单。
+> 关于第二列：2xx 的成功响应**不含 `code` 字段**（成功响应直接返回业务对象本身，见 5.1），该列对这些行给出的是状态语义名；4xx 与 5xx 行给出的是错误响应体里 `code` 字段的字面取值，标为「等」表示该状态码对应多个具体错误码。
 
 ---
 
@@ -230,25 +207,7 @@ Authorization: Bearer <your_access_token>
 }
 ```
 
-#### 3. 异步任务受理 (`202 Accepted`)
-
-> **当前版本不支持。** 本版本没有异步任务端点，不会返回 `202 Accepted`；同步操作直接返回 `200` / `201` / `204`。以下为规划中的语义。
-
-长耗时操作受理后返回 `202 Accepted`，并在 `Location` 响应头给出任务查询地址：
-
-```http
-HTTP/1.1 202 Accepted
-Location: /{version}/tasks/<taskId>
-```
-
-```json
-{
-  "taskId": "<taskId>",
-  "status": "PENDING"
-}
-```
-
-#### 4. 无返回数据体 (`204 No Content`)
+#### 3. 无返回数据体 (`204 No Content`)
 
 删除、登出、修改密码等无返回内容的操作统一返回 `204 No Content`，响应体为空（0 字节），请勿解析响应体。
 
@@ -300,73 +259,7 @@ Location: /{version}/tasks/<taskId>
 }
 ```
 
-#### 4. 错误码清单
-
-下表是 `code` 字段的全部取值。客户端应据 `code` 分支，`message` 仅供展示。
-
-| `code`                      | 状态码 | 触发时机                                             |
-| :-------------------------- | :----: | :--------------------------------------------------- |
-| `BAD_REQUEST`               |  400   | 请求体不是合法 JSON，或路径/查询参数格式非法         |
-| `VALIDATION_FAILED`         |  422   | 字段校验失败，`errors` 按字段路径归集文案            |
-| `NOT_FOUND`                 |  404   | 目标资源不存在                                       |
-| `METHOD_NOT_ALLOWED`        |  405   | 请求的 HTTP 方法不受支持（响应头包含 Allow 允许的动词列表） |
-| `FORBIDDEN`                 |  403   | 凭证有效但无权执行该操作                             |
-| `CONFLICT`                  |  409   | 资源状态冲突（如唯一键重复）                         |
-| `RATE_LIMITED`              |  429   | 超出速率配额                                         |
-| `REQUEST_TOO_LARGE`         |  413   | 请求体超过服务端上限（普通请求 1 MiB、multipart 上传按 `MEDIA_MAX_FILE_SIZE`），重试无用、须改小载荷 |
-| `GATEWAY_TIMEOUT`           |  504   | 请求处理超时（上游数据库或外部依赖未在时限内响应）   |
-| `CLIENT_CLOSED_REQUEST`     |  499   | 客户端在服务端响应完成前主动终止了连接（如关闭网页或切断网络） |
-| `SERVICE_UNAVAILABLE`       |  503   | 外部依赖暂不可用或服务暂未启用                       |
-| `INTERNAL_SERVER_ERROR`     |  500   | 未捕获的服务器内部异常                               |
-| `AUTH_INVALID_CREDENTIALS`  |  401   | 邮箱/用户名或口令不正确（账号不存在返回同一码，防枚举） |
-| `AUTH_EMAIL_ALREADY_EXISTS` |  409   | 邮箱已被占用                                         |
-| `AUTH_USERNAME_TAKEN`       |  409   | 用户名已被占用                                       |
-| `AUTH_PHONE_NUMBER_TAKEN`   |  409   | 手机号已被占用                                       |
-| `AUTH_ACCOUNT_BANNED`       |  403   | 账号已被封禁                                         |
-| `AUTH_EMAIL_NOT_VERIFIED`   |  403   | 邮箱未验证，且服务端开启了强制验证                   |
-| `AUTH_OTP_INVALID`          |  422   | 邮箱验证码或密码重置凭据不正确                       |
-| `AUTH_OTP_EXPIRED`          |  422   | 验证码或重置凭据已过期或已被使用                     |
-| `AUTH_OTP_TOO_MANY_ATTEMPTS`|  429   | 同一凭据的失败尝试次数超限                           |
-| `AUTH_OTP_RATE_LIMITED`     |  429   | 同一邮箱请求凭据过于频繁                             |
-| `AUTH_TOKEN_INVALID`        |  401   | 访问令牌或刷新令牌无效                               |
-| `AUTH_TOKEN_EXPIRED`        |  401   | 令牌已过期                                           |
-| `AUTH_TOKEN_REVOKED`        |  401   | 令牌已被撤销（例如登出后再次使用）                   |
-| `AUTH_PASSWORD_MISMATCH`    |  422   | 修改口令时当前口令不正确                             |
-| `AUTH_PASSWORD_TOO_WEAK`    |  422   | 新口令不满足强度要求                                 |
-| `EXCEL_FILE_TOO_LARGE`      |  413   | 导入文件超过 `MEDIA_MAX_FILE_SIZE` 或 excel 子系统上限 |
-| `EXCEL_OPEN_ERROR`          |  400   | 导入文件无法被解析为合法工作簿（损坏或格式不符）     |
-| `EXCEL_READ_ERROR`          |  400   | 读取上传流失败（连接中断或中途截断）                 |
-| `EXCEL_MAP_ERROR`           |  422   | 行数据无法映射到目标字段类型                         |
-| `EXCEL_ROWS_ERROR`          |  422   | 工作表行结构不合法（如缺少表头行）                   |
-| `EXCEL_READ_ROW_ERROR`      |  422   | 逐行读取时该行内容不合法                             |
-| `EXCEL_DUPLICATE_ROW`       |  409   | 导入数据行存在重复键（文件内重复或数据库已存在）     |
-| `EMPTY_SHEETS`              |  400   | 工作簿内没有任何可导入的工作表                       |
-| `NOTIFICATION_MISSING_RECIPIENT`    |  400   | 通知未指定接收方实体                         |
-| `NOTIFICATION_MISSING_RECIPIENT_ID` |  400   | 接收方实体缺少有效标识                       |
-| `NOTIFICATION_UNSUPPORTED_SMS`      |  400   | 该通知未实现短信承载方式                     |
-| `NOTIFICATION_UNSUPPORTED_MAIL`     |  400   | 该通知未实现邮件承载方式                     |
-| `NOTIFICATION_UNSUPPORTED_DATABASE` |  400   | 该通知未实现数据库承载方式                   |
-| `NOTIFICATION_UNSUPPORTED_REALTIME` |  400   | 该通知未实现实时广播承载方式                 |
-| `NOTIFICATION_UNSUPPORTED_GOTIFY`   |  400   | 该通知未实现 Gotify 承载方式                 |
-| `NOTIFICATION_UNSUPPORTED_CHAT`     |  400   | 该通知未实现即时通讯承载方式                 |
-| `NOTIFICATION_CHANNEL_NOT_FOUND`    |  400   | 请求了未注册的通知渠道                       |
-| `NOTIFICATION_RATE_LIMITED`         |  429   | 同一接收方在同一渠道的通知频次超限           |
-| `NOTIFICATION_DEDUPLICATED`         |  409   | 相同幂等键的通知已投递过                     |
-| `MAIL_MISSING_RECIPIENT`    |  400   | 邮件通知未提供收件地址                               |
-| `SMS_MISSING_PHONE`         |  400   | 短信通知未提供手机号                                 |
-| `INVALID_SMS_MESSAGE`       |  400   | 短信载荷缺少模板或参数                               |
-| `INVALID_GOTIFY_MESSAGE`    |  400   | Gotify 载荷缺少必填字段                              |
-| `INVALID_CHAT_MESSAGE`      |  400   | 即时通讯载荷缺少必填字段                             |
-| `PAYMENT_CAPABILITY_NOT_SUPPORTED` |  400   | 该渠道/应用不支持所请求的支付能力            |
-| `DATABASE_UNAVAILABLE`      |  503   | 数据库依赖暂不可用（可重试）                         |
-
-> 本清单与服务端的错误码定义一一对应，新增错误码必须同时更新此处。
->
-> 服务端内部还有一批"仅用于日志与堆栈定位"的失败码（如 `EXCEL_STYLE_ERROR`、
-> `TENCENT_HTTP_ERROR`）。它们**不会**出现在响应体里：这类失败一律按 `500` 返回
-> `INTERNAL_SERVER_ERROR`，原始码只留在服务端日志中。因此上表即客户端可能收到的全部取值。
-
-#### 5. 追踪与重试
+#### 4. 追踪与重试
 
 - 每次响应的 `x-request-id` 响应头唯一标识该次请求，请在反馈问题时一并提供；
 - 生产环境不会返回堆栈信息、源码路径或数据库错误细节；
@@ -400,21 +293,32 @@ Location: /{version}/tasks/<taskId>
 
 ### 6.2 过滤、排序与检索
 
-- **字段过滤**：
-  - 精确匹配：`?filter[<field>]=<value>`
-  - 多值匹配（IN 查询）：`?filter[<field>]=<val1>,<val2>`
-  - 区间过滤：`?filter[<field>After]=<date>` 或 `?filter[<field>Min]=<num>`
-- **链式排序**：
-  - 升序：`?sort=<field>`；降序：`?sort=-<field>`；复合排序：`?sort=-<field1>,<field2>`
-  - 服务端始终提供确定性的默认排序（如按创建时间倒序），分页遍历不会出现数据漂移。
-- **全局搜索**：`?search=<keyword>`（在核心可检索列执行模糊匹配）。
-- **关联加载与字段投影**：
-  - 关联预加载：`?include=<relation1>,<relation2>`
-  - 稀疏字段集：`?fields[<resource>]=<field1>,<field2>`（精简响应体积）
-- **综合请求示例**：
+查询串遵循 spatie/laravel-query-builder v7 的约定。
+
+#### 过滤 (filter)
+
+- 单字段：`?filter[<field>]=<value>`；不同字段之间为 AND
+- 多值（OR）：`?filter[<field>]=<v1>,<v2>`
+- 匹配语义按字段声明：文本字段默认模糊匹配（不区分大小写，`LIKE %value%`），ID / 枚举 / 布尔为精确匹配（`1`、`0`、`true`、`false` 按布尔处理）
+- 空值忽略：`?filter[<field>]=` 等同不传该条件
+- 运算符过滤：`?filter[<field]>=<op><value>`，`op` 取 `>`、`>=`、`<`、`<=`、`<>`，如 `?filter[salary]=>3000`
+- 未声明的可过滤字段返回 `400 BAD_REQUEST`
+
+#### 排序 (sort)
+
+- 升序 `?sort=<field>`；降序 `?sort=-<field>`；复合 `?sort=-<field1>,<field2>`
+- 未声明的排序字段返回 `400 BAD_REQUEST`；服务端始终提供确定性默认排序，分页遍历不会出现数据漂移
+
+#### 检索与关联
+
+- 全局搜索：`?search=<keyword>`（在核心可检索列执行模糊匹配）
+- 关联预加载：`?include=<relation1>,<relation2>`
+- 稀疏字段集：`?fields[<resource>]=<field1>,<field2>`（精简响应体积）
+
+#### 综合请求示例
 
 ```http
-GET /{version}/{resources}?page=1&pageSize=20&search=<keyword>&filter[<field>]=<value>&sort=-<field>&include=<relation>
+GET /{version}/{resources}?filter[status]=active&filter[role]=user,admin&filter[created_at]=>2026-01-01&sort=-created_at&include=<relation>&fields[<resource>]=id,created_at&page=1&pageSize=20
 ```
 
 ---
@@ -447,9 +351,7 @@ X-RateLimit-Reset: 1756137600
 
 ---
 
-## 8. 版本演进、废弃策略与支持 (Versioning, Deprecation & Support)
-
-### 8.1 版本演进
+## 8. 版本演进 (Versioning)
 
 接口通过向前兼容的方式演进，同一大版本内不会引入破坏性变更：
 
@@ -457,24 +359,3 @@ X-RateLimit-Reset: 1756137600
 - **破坏性变更**：修改字段类型、将可选参数改为必填、删除或改名既有字段、变更既有成功状态码——此类变更仅通过新版本（如 `/v2`）提供。
 
 请调用方对响应中的新增字段保持宽容（忽略未知字段），以平滑获取新能力。
-
-### 8.2 废弃通告
-
-> **当前版本不支持。** 本版本不会被标记废弃的端点，也不会返回 `Deprecation` / `Sunset` / `Link` 响应头。以下为规划中的做法。
-
-端点或字段确需下线时，会提前通过 RFC 8594 标准响应头通告：
-
-```http
-Deprecation: @1756137600
-Sunset: Wed, 11 Nov 2026 00:00:00 GMT
-Link: <https://api.example.com/v2/{resources}>; rel="successor-version"
-```
-
-- `Deprecation`：废弃生效时间（Unix 秒）；
-- `Sunset`：该能力停止服务的时间，请在此之前完成迁移；
-- `Link`：替代版本或端点地址。
-
-### 8.3 支持与反馈
-
-- **联系人**：Developer Support（`dev@example.com`）；
-- **问题反馈**：请提供请求端点、时间点与响应头中的 `x-request-id`，以便快速定位链路。

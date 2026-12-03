@@ -13,11 +13,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -65,7 +65,7 @@ func TestEnvFileKeysAreRecognized(t *testing.T) {
 						"%s 在 configKeys 里的键路径写错了", name)
 					return
 				}
-				if !reflect.DeepEqual(baseline, cfg) {
+				if !cmp.Equal(baseline, cfg) {
 					return
 				}
 			}

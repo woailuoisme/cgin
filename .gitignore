@@ -136,7 +136,6 @@ helm/**/charts/*.tgz
 .local/
 /scratch/
 .mise.local.toml
-dekit*.yaml
 
 # ------------------------------------------
 # AI & Agent Tools

@@ -31,8 +31,6 @@ specs
 atlas.hcl
 justfile
 lefthook.yml
-process-compose*.yaml
-process-compose*.yml
 dekit*.yaml
 docker-compose*.yml
 Dockerfile*
